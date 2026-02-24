@@ -1,0 +1,15 @@
+# Python test execution sandbox
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /workspace
+
+# Install common test frameworks
+RUN pip install --no-cache-dir pytest pytest-asyncio httpx requests
+
+# Create non-root user for security
+RUN useradd -m -s /bin/bash sandbox
+USER sandbox
+
+# Default command
+CMD ["python", "--version"]

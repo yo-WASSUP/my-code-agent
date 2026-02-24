@@ -1,0 +1,15 @@
+# Node.js test execution sandbox
+FROM node:18-slim
+
+# Set working directory
+WORKDIR /workspace
+
+# Install common test frameworks globally
+RUN npm install -g jest mocha chai
+
+# Create non-root user for security
+RUN useradd -m -s /bin/bash sandbox
+USER sandbox
+
+# Default command
+CMD ["node", "--version"]

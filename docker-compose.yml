@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  code-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: code-analyzer
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # For sandbox execution
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Node.js sandbox builder (one-time build)
+  sandbox-node:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile.node
+    image: code-analyzer-sandbox-node
+    command: ["echo", "Node.js sandbox image built"]
+
+  # Python sandbox builder (one-time build)
+  sandbox-python:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile.python
+    image: code-analyzer-sandbox-python
+    command: ["echo", "Python sandbox image built"]
+
+networks:
+  default:
+    name: code-analyzer-network
